@@ -1,8 +1,6 @@
 #ifndef     RAMULATOR_BASE_Clocked_H
 #define     RAMULATOR_BASE_Clocked_H
 
-
-
 #include "type.h"
 
 namespace Ramulator {

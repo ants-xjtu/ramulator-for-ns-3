@@ -1,5 +1,9 @@
 #include "dram/dram.h"
-#include "dram/lambdas.h"
+#include "base/utils.h"
+#include "dram/lambdas/action.h"
+#include "dram/lambdas/preq.h"
+#include "dram/lambdas/rowhit.h"
+#include "dram/lambdas/rowopen.h"
 
 namespace Ramulator {
 

@@ -1,3 +1,5 @@
+#include "base/exception.h"
+
 #include "base/logging.h"
 
 

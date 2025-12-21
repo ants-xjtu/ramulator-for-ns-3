@@ -5,6 +5,7 @@
 #include <string>
 #include <functional>
 
+#include "base/clocked.h"
 #include "base/type.h"
 #include "base/request.h"
 #include "translation/translation.h"

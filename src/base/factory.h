@@ -2,15 +2,12 @@
 #define     RAMULATOR_BASE_FACTORY_H
 
 #include <string>
-#include <vector>
-#include <unordered_map>
 #include <functional>
 
 #include <spdlog/spdlog.h>
 #include <yaml-cpp/yaml.h>
 
 #include "type.h"
-#include "logging.h"
 #include "debug.h"
 
 

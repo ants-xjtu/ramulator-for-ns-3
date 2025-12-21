@@ -2,8 +2,6 @@
 #define     RAMULATOR_BASE_EXCEPTION_H
 
 #include <stdexcept>
-#include <string>
-#include <string_view>
 
 #include <spdlog/spdlog.h>
 

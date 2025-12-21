@@ -1,5 +1,4 @@
 #include <filesystem>
-#include <iostream>
 #include <fstream>
 
 #include <spdlog/spdlog.h>

@@ -1,14 +1,11 @@
 #ifndef RAMULATOR_CONTROLLER_CONTROLLER_H
 #define RAMULATOR_CONTROLLER_CONTROLLER_H
 
-#include <vector>
-#include <deque>
-
 #include <spdlog/spdlog.h>
 #include <yaml-cpp/yaml.h>
 
-#include "../base/base.h"
-#include "../dram/dram.h"
+#include "base/base.h"
+#include "dram/dram.h"
 #include "scheduler.h"
 #include "plugin.h"
 #include "refresh.h"

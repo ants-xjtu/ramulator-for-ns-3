@@ -3,6 +3,8 @@
 
 #include <spdlog/spdlog.h>
 
+#include "base/type.h"
+
 namespace Ramulator {
 namespace Lambdas {
 namespace RowOpen {

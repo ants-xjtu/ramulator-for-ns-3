@@ -1,5 +1,8 @@
 #include <iostream>
+#include <fstream>
+
 #include "frontend/impl/processor/simpleO3/llc.h"
+#include "base/utils.h"
 
 namespace Ramulator {
 

@@ -1,4 +1,5 @@
 #include "rit.h"
+#include "base/utils.h"
 
 namespace Ramulator {
 

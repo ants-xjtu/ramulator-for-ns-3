@@ -1,11 +1,10 @@
 #ifndef     RAMULATOR_CONTROLLER_PLUGIN_H
 #define     RAMULATOR_CONTROLLER_PLUGIN_H
 
-#include <vector>
 #include <string>
 
-#include "../base/base.h"
-
+#include "base/base.h"
+#include "base/request.h"
 
 namespace Ramulator {
 

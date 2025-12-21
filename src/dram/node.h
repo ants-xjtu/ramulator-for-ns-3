@@ -5,11 +5,9 @@
 #include <map>
 #include <deque>
 #include <functional>
-#include <concepts>
 #include <iostream>
 
-#include "../base/type.h"
-#include "spec.h"
+#include "base/type.h"
 
 namespace Ramulator {
 

@@ -1,11 +1,5 @@
-#include <iostream>
-#include <vector>
-#include <random>
-
 #include "base/base.h"
 #include "translation/translation.h"
-#include "frontend/frontend.h"
-
 
 namespace Ramulator {
 

@@ -1,16 +1,14 @@
 #ifndef     RAMULATOR_BASE_PARAM_H
 #define     RAMULATOR_BASE_PARAM_H
 
-#include <vector>
-#include <unordered_map>
 #include <string>
 #include <optional>
-#include <type_traits>
 
 #include <spdlog/spdlog.h>
 #include <yaml-cpp/yaml.h>
 
 #include "exception.h"
+#include "base/factory.h"
 
 
 namespace Ramulator {

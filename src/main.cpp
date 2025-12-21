@@ -8,7 +8,7 @@
 #include "base/config.h"
 #include "frontend/frontend.h"
 #include "memory_system/memory_system.h"
-#include "example/example_ifce.h"
+
 
 int main(int argc, char* argv[]) {
   // Parse command line arguments

@@ -1,11 +1,9 @@
 #ifndef     RAMULATOR_BASE_DEBUG_H
 #define     RAMULATOR_BASE_DEBUG_H
 
-#include <vector>
-#include <string>
 #include <type_traits>
 
-#include "logging.h"
+// #include "logging.h"
 
 namespace Ramulator {
 

@@ -1,11 +1,10 @@
 #ifndef     RAMULATOR_BASE_REQUEST_H
 #define     RAMULATOR_BASE_REQUEST_H
 
-#include <vector>
+#include <functional>
 #include <list>
-#include <string>
 
-#include "base.h"
+#include "base/type.h"
 
 namespace Ramulator {
 

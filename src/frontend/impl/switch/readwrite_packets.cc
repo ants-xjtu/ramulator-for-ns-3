@@ -1,5 +1,3 @@
-#include <iostream>
-
 #include "frontend/frontend.h"
 
 namespace Ramulator {

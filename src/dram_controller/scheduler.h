@@ -1,12 +1,11 @@
 #ifndef RAMULATOR_CONTROLLER_SCHEDULER_H
 #define RAMULATOR_CONTROLLER_SCHEDULER_H
 
-#include <vector>
-
 #include <spdlog/spdlog.h>
 #include <yaml-cpp/yaml.h>
 
-#include "../base/base.h"
+#include "base/base.h"
+#include "base/request.h"
 
 namespace Ramulator {
 

@@ -1,10 +1,6 @@
-#include <iostream>
-#include <fstream>
-#include <map>
-#include <list>
-
 #include "example/example_ifce.h"
 #include "example/impl/complicated_impl.h"
+#include "dram/spec.h"
 
 namespace Ramulator {
 

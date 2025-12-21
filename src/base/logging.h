@@ -5,10 +5,7 @@
 #include <spdlog/sinks/stdout_color_sinks.h>
 #include <yaml-cpp/yaml.h>
 
-#include <vector>
 #include <string>
-
-#include "exception.h"
 
 // TODO: Better Logging interface. Put logging methods into Implementation base class?
 namespace Ramulator {

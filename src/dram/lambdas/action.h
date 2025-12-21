@@ -3,7 +3,7 @@
 
 #include <spdlog/spdlog.h>
 
-#include "../node.h"
+#include "base/type.h"
 
 namespace Ramulator {
 namespace Lambdas {

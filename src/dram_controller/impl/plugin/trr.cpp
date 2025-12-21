@@ -1,6 +1,5 @@
 #include <vector>
 #include <unordered_map>
-#include <limits>
 
 #include "base/base.h"
 #include "dram_controller/controller.h"
@@ -12,6 +11,7 @@ class CounterBasedTRR : public IControllerPlugin, public Implementation {
   RAMULATOR_REGISTER_IMPLEMENTATION(IControllerPlugin, CounterBasedTRR, "CounterBasedTRR", "CounterBasedTRR.")
   private:
     Clk_t m_clk = 0;
+    
     IDeviceSpec* m_spec;
     IDRAMController* m_ctrl;
 

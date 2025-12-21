@@ -1,13 +1,11 @@
 #ifndef     RAMULATOR_FRONTEND_FRONTEND_H
 #define     RAMULATOR_FRONTEND_FRONTEND_H
 
-#include <vector>
 #include <string>
-#include <functional>
 
-#include "../base/base.h"
-#include "../memory_system/memory_system.h"
-
+#include "base/base.h"
+#include "memory_system/memory_system.h"
+#include "base/clocked.h"
 
 namespace Ramulator {
 

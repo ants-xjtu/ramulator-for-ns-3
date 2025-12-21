@@ -1,4 +1,3 @@
-#include <vector>
 #include <iterator>
 
 #include "base/base.h"

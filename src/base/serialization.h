@@ -1,8 +1,6 @@
 #ifndef     RAMULATOR_BASE_SERIALIZATION_H
 #define     RAMULATOR_BASE_SERIALIZATION_H
 
-#include <string>
-
 
 namespace Ramulator {
 

@@ -1,10 +1,9 @@
 #ifndef     RAMULATOR_CONTROLLER_REFRESH_H
 #define     RAMULATOR_CONTROLLER_REFRESH_H
 
-#include <vector>
 #include <string>
 
-#include "../base/base.h"
+#include "base/base.h"
 
 
 namespace Ramulator {

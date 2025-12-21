@@ -1,14 +1,13 @@
 #ifndef     RAMULATOR_MEMORYSYSTEM_MEMORY_H
 #define     RAMULATOR_MEMORYSYSTEM_MEMORY_H
 
-#include <map>
 #include <vector>
 #include <string>
-#include <functional>
+#include <iostream>
 
-#include "../base/base.h"
-#include "../frontend/frontend.h"
-
+#include "base/base.h"
+#include "base/request.h"
+// #include "frontend/frontend.h"
 
 namespace Ramulator {
 
