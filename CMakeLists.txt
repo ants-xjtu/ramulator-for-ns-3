@@ -23,8 +23,6 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED True)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-include_directories(${CMAKE_SOURCE_DIR}/src)
-
 #### External libraries ####
 include(FetchContent)
 set(FETCHCONTENT_UPDATES_DISCONNECTED ON CACHE BOOL "Skip updating the external dependencies after populating them for the first time")
@@ -65,32 +63,42 @@ include_directories(${argparse_SOURCE_DIR}/include)
 message("Done configuring argparse.")
 ##################################
 
+include_directories(${PROJECT_SOURCE_DIR}/src)
+
 add_library(ramulator SHARED)
 set_target_properties(ramulator PROPERTIES
   LIBRARY_OUTPUT_DIRECTORY  ${PROJECT_SOURCE_DIR}
 )
+
+message(${PROJECT_SOURCE_DIR}/src)
+
+# target_include_directories(ramulator PUBLIC ${PROJECT_SOURCE_DIR}/src)
+
 target_link_libraries(
   ramulator 
   PUBLIC yaml-cpp
   PUBLIC spdlog
 )
 
-add_executable(ramulator-exe)
-target_link_libraries(
-  ramulator-exe 
-  # PRIVATE -Wl,--whole-archive ramulator -Wl,--no-whole-archive 
-  PRIVATE ramulator
-  PRIVATE fmt
-#  PRIVATE argparse
-)
-
-set_target_properties(
-  ramulator-exe
-  PROPERTIES 
-  OUTPUT_NAME ramulator2
-)
+# add_executable(ramulator-exe)
 
 add_subdirectory(src)
+
+# target_link_libraries(
+#   ramulator-exe 
+#   # PRIVATE -Wl,--whole-archive ramulator -Wl,--no-whole-archive 
+#   PRIVATE ramulator
+#   PRIVATE fmt
+# #  PRIVATE argparse
+# )
+
+# set_target_properties(
+#   ramulator-exe
+#   PROPERTIES 
+#   OUTPUT_NAME ramulator2
+# )
+
+
 
 # --- 在 ramulator/CMakeLists.txt 定义 target 后添加 ---
 include(GNUInstallDirs)
