@@ -92,6 +92,34 @@ set_target_properties(
 
 add_subdirectory(src)
 
+# --- 在 ramulator/CMakeLists.txt 定义 target 后添加 ---
+include(GNUInstallDirs)
+
+# 1. 确保外部依赖的包含路径是 PUBLIC 的，这样 ns-3 才能看到
+target_include_directories(ramulator PUBLIC 
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src>
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/ext/spdlog/include>
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/ext/yaml-cpp/include>
+    $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/ramulator>
+)
+
+# 2. 将 ramulator 显式加入 ns-3 的导出集
+install(TARGETS ramulator
+    EXPORT ns3ExportTargets
+    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+    INCLUDES DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+)
+
+# 3. 安装 ramulator 及其依赖的头文件，否则导出集会因找不到文件而报错
+install(DIRECTORY src/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/ramulator
+        FILES_MATCHING PATTERN "*.h" PATTERN "*.hpp")
+install(DIRECTORY ext/spdlog/include/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+        FILES_MATCHING PATTERN "*.h" PATTERN "*.hpp")
+install(DIRECTORY ext/yaml-cpp/include/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+        FILES_MATCHING PATTERN "*.h" PATTERN "*.hpp")
+
 # set(CMAKE_INSTALL_INCLUDEDIR "/usr/local/include")
 
 # install(
