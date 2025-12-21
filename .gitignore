@@ -1,0 +1,8 @@
+build/
+.vscode
+.cache
+ext/
+ramulator2
+*.so
+*.png
+autobuild.sh
