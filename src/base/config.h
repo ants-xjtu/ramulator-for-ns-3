@@ -1,14 +1,8 @@
 #ifndef RAMULATOR_BASE_CONFIG_H
 #define RAMULATOR_BASE_CONFIG_H
 
-#include <filesystem>
-#include <iostream>
-#include <regex>
-
 #include <spdlog/spdlog.h>
 #include <yaml-cpp/yaml.h>
-
-#include "base.h"
 
 
 namespace Ramulator {

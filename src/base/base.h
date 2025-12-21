@@ -4,22 +4,15 @@
 #include <string>
 #include <vector>
 #include <queue>
-#include <unordered_map>
-#include <functional>
-#include <iostream>
 
 #include <spdlog/spdlog.h>
 #include <yaml-cpp/yaml.h>
 
-#include "type.h"
 #include "factory.h"
-#include "clocked.h"
 #include "param.h"
 #include "exception.h"
 #include "logging.h"
 #include "debug.h"
-#include "request.h"
-#include "utils.h"
 #include "stats.h"
 
 

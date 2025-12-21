@@ -1,8 +1,7 @@
 #ifndef     RAMULATOR_BASE_Clocked_H
 #define     RAMULATOR_BASE_Clocked_H
 
-#include <vector>
-#include <string>
+
 
 #include "type.h"
 
