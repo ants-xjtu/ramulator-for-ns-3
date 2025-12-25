@@ -20,11 +20,14 @@ MemorySystem:
       preset: HBM_2Gbps
 
   Controller:
-    impl: Generic
+    # impl: Generic
+    impl: HBMController
     Scheduler:
-      impl: FRFCFS
+      impl: FCFS
+      # impl: FRFCFS
     RefreshManager:
-      impl: AllBank
+      # impl: AllBank
+      impl: HBMRefresh
     plugins:
        
   AddrMapper:
@@ -33,5 +36,5 @@ MemorySystem:
     # impl: RoCo3BaCo2Bg
     # impl: RoCo4Bg1BaCo1Bg1
     # impl: RoBg1BaCoBg1
-    impl: RoCo3Bg1BaCo2Bg1
-    # impl: RoBaBgCoCh
+    # impl: RoCo3Bg1BaCo2Bg1
+    impl: RoBaBgCoCh

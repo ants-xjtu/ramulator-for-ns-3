@@ -126,23 +126,23 @@ class GenericDRAMController final : public IDRAMController, public Implementatio
             req.callback(req);
           return true;
         }
-	    it = std::find_if(m_active_buffer.begin(), m_active_buffer.end(), compare_addr);
-	    if (it != m_active_buffer.end()) {
-           // The request will depart at the next cycle
-          req.arrive = m_clk;
-          req.depart = m_clk;
-          //pending_hit.push_back(req);
-          // TODO: remove related write requests and make a callback
-          m_active_buffer.remove(it);
-          // TODO: update some statics
-          s_num_write_cancel++;
-          s_num_read_send++;
-          s_num_total_send++;
-          s_num_read_forward++;
-          if (req.callback)
-            req.callback(req);
-          return true;
-	    }
+	    //   it = std::find_if(m_active_buffer.begin(), m_active_buffer.end(), compare_addr);
+	    //   if (it != m_active_buffer.end()) {
+      //      // The request will depart at the next cycle
+      //     req.arrive = m_clk;
+      //     req.depart = m_clk;
+      //     //pending_hit.push_back(req);
+      //     // TODO: remove related write requests and make a callback
+      //     m_active_buffer.remove(it);
+      //     // TODO: update some statics
+      //     s_num_write_cancel++;
+      //     s_num_read_send++;
+      //     s_num_total_send++;
+      //     s_num_read_forward++;
+      //     if (req.callback)
+      //       req.callback(req);
+      //     return true;
+	    // }
       }
 
       // Else, enqueue them to corresponding buffer based on request type id
@@ -173,6 +173,11 @@ class GenericDRAMController final : public IDRAMController, public Implementatio
 
       return true;
     };
+
+    bool send_batch(std::vector<Request>& batch) override {
+      // TODO: fix it
+      return false;
+    }
 
     bool priority_send(Request& req) override {
       req.final_command = m_dram->m_request_translations(req.type_id);
@@ -225,9 +230,9 @@ class GenericDRAMController final : public IDRAMController, public Implementatio
       if (request_found) {
         // If we find a real request to serve
         m_dram->issue_command(req_it->command, req_it->addr_vec);
-        std::cout << "issue cmd: " << req_it->command << " at tick " << m_clk << std::endl;
-        std::cout << "issue cmd to " << req_it->addr_vec[0] << " " << req_it->addr_vec[1] << " " << req_it->addr_vec[2] << std::endl;
-        std::cout << std::endl;
+        // std::cout << "issue cmd: " << req_it->command << " at tick " << m_clk << std::endl;
+        // std::cout << "issue cmd to " << req_it->addr_vec[0] << " " << req_it->addr_vec[1] << " " << req_it->addr_vec[2] << std::endl;
+        // std::cout << std::endl;
         // If we are issuing the last command, set depart clock cycle and move the request to the pending queue
         if (req_it->command == req_it->final_command) {
           if (req_it->type_id == Request::Type::Read) {
@@ -320,26 +325,6 @@ class GenericDRAMController final : public IDRAMController, public Implementatio
       };
     };
 
-
-    void serve_completed_reads_hit() {
-      while (pending_hit.size()) {
-        // Check the first pending request
-        auto& req = pending[0];
-        if (req.depart <= m_clk) {
-          s_num_read_forward++;
-          
-          if (req.callback) {
-            // If the request comes from outside (e.g., processor), call its callback
-            req.callback(req);
-          }
-          // Finally, remove this request from the pending queue
-          pending_hit.pop_front();
-        } else {
-            break;
-        }
-      }
-    };
-
     /**
      * @brief    Checks if we need to switch to write mode
      * 
@@ -378,41 +363,6 @@ class GenericDRAMController final : public IDRAMController, public Implementatio
       }
     };
 
-    bool schedule_request_fifo(ReqBuffer::iterator& req_it, ReqBuffer*& req_buffer) {
-      bool request_found = false;
-      if (req_it= m_scheduler->get_best_request(m_active_buffer); req_it != m_active_buffer.end()) {
-        if (m_dram->check_ready(req_it->command, req_it->addr_vec)) {
-          request_found = true;
-          req_buffer = &m_active_buffer;
-        }
-        
-      }
-
-      if (!request_found) {
-        if (m_priority_buffer.size() != 0) {
-          req_buffer = &m_priority_buffer;
-          req_it = m_priority_buffer.begin();
-          req_it->command = m_dram->get_preq_command(req_it->final_command, req_it->addr_vec);
-        
-          request_found = m_dram->check_ready(req_it->command, req_it->addr_vec);
-          if (!request_found & (m_priority_buffer.size() != 0)) {
-            return false;
-          }
-        }
-
-        if (!request_found) {
-          set_write_mode();
-          auto& buffer = m_is_write_mode ? m_write_buffer : m_read_buffer;
-          if (req_it = m_scheduler->get_first_request(buffer); req_it != buffer.end()) {
-            request_found = m_dram->check_ready(req_it->command, req_it->addr_vec);
-            req_buffer = &buffer;
-          }
-        }
-      }
-
-      return request_found;
-    }
-
     /**
      * @brief    Helper function to find a request to schedule from the buffers.
      * 
@@ -424,7 +374,7 @@ class GenericDRAMController final : public IDRAMController, public Implementatio
         if (m_dram->check_ready(req_it->command, req_it->addr_vec)) {
           request_found = true;
           req_buffer = &m_active_buffer;
-          std::cout << "issue from active buffer!" << std::endl;
+          // std::cout << "issue from active buffer!" << std::endl;
         }
       }
 

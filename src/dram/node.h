@@ -181,9 +181,6 @@ struct DRAMNodeBase {
     };
 
     bool check_ready(int command, const AddrVec_t& addr_vec, Clk_t clk) {
-      if (clk == 40) {
-        std::cout << "check ready: " << command << " " << m_cmd_ready_clk[command] << " " << m_level << std::endl;
-      }
       if (m_cmd_ready_clk[command] != -1 && clk < m_cmd_ready_clk[command]) {
         // stop recursion: the check failed at this level
         return false; 

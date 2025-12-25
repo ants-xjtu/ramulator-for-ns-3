@@ -1,7 +1,10 @@
+#include "base/request.h"
 #include "memory_system/memory_system.h"
 #include "dram_controller/controller.h"
 #include "addr_mapper/addr_mapper.h"
 #include "dram/dram.h"
+#include <functional>
+#include <vector>
 
 namespace Ramulator {
 
@@ -73,6 +76,19 @@ class GenericDRAMSystem final : public IMemorySystem, public Implementation {
       return is_success;
     };
     
+    bool send_batch(std::vector<Request>& batch) override {
+      bool is_success = false;
+      // std::cout << "before apply" << std::endl;
+      for (auto &req : batch) {
+        m_addr_mapper->apply(req);
+      }
+      // std::cout << "after apply" << std::endl;
+      int channel_id = batch[0].addr_vec[0];
+      is_success = m_controllers[channel_id]->send_batch(batch);
+
+      return is_success;
+    };
+
     void tick() override {
       m_clk++;
       m_dram->tick();
@@ -121,10 +137,12 @@ class GenericDRAMSystem final : public IMemorySystem, public Implementation {
       return res;
     }
 
-    // const SpecDef& get_supported_requests() override {
-    //   return m_dram->m_requests;
-    // };
+    void set_wakeup_callback(std::function<void(int)> cb) override {
+      for (auto controller : m_controllers) {
+        controller->set_wakeup_callback(cb);
+      }
+    }
 };
-  
+
 }   // namespace 
 

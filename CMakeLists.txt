@@ -80,23 +80,23 @@ target_link_libraries(
   PUBLIC spdlog
 )
 
-# add_executable(ramulator-exe)
+add_executable(ramulator-exe)
 
 add_subdirectory(src)
 
-# target_link_libraries(
-#   ramulator-exe 
-#   # PRIVATE -Wl,--whole-archive ramulator -Wl,--no-whole-archive 
-#   PRIVATE ramulator
-#   PRIVATE fmt
-# #  PRIVATE argparse
-# )
+target_link_libraries(
+  ramulator-exe 
+  # PRIVATE -Wl,--whole-archive ramulator -Wl,--no-whole-archive 
+  PRIVATE ramulator
+  PRIVATE fmt
+#  PRIVATE argparse
+)
 
-# set_target_properties(
-#   ramulator-exe
-#   PROPERTIES 
-#   OUTPUT_NAME ramulator2
-# )
+set_target_properties(
+  ramulator-exe
+  PROPERTIES 
+  OUTPUT_NAME ramulator2
+)
 
 
 

@@ -7,9 +7,9 @@ add_subdirectory(addr_mapper)
 add_subdirectory(dram)
 add_subdirectory(dram_controller)
 
-# target_sources(
-#   ramulator-exe
-#   PRIVATE 
-#   bandwidth-tb-maximum.cpp
-# )
+target_sources(
+  ramulator-exe
+  PRIVATE 
+  latency-tb.cpp
+)
 

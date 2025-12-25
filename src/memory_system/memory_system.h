@@ -51,6 +51,8 @@ class IMemorySystem : public TopLevel<IMemorySystem> {
      */
     virtual bool send(Request req) = 0;
 
+    virtual bool send_batch(std::vector<Request>& batch) = 0;
+
     /**
      * @brief         Ticks the memory system
      * 
@@ -78,6 +80,8 @@ class IMemorySystem : public TopLevel<IMemorySystem> {
     virtual std::vector<size_t> get_row_write_miss_times() const = 0;
     virtual std::vector<size_t> get_row_read_access_times() const = 0;
     virtual std::vector<size_t> get_row_write_access_times() const = 0;
+
+    virtual void set_wakeup_callback(std::function<void(int)> cb) = 0;
 };
 
 }        // namespace Ramulator

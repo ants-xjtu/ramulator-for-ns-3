@@ -50,13 +50,13 @@ class LinearMapperBase : public IAddrMapper {
       // Assume column is always the last level
       m_col_bits_idx = m_num_levels - 1;
 
-      std::cout << "Channel: " << count[0] << std::endl;
-      std::cout << "Bankgroup: " << count[1] << std::endl;
-      std::cout << "Bank: " << count[2] << std::endl;
-      std::cout << "Row: " << count[3] << std::endl;
-      std::cout << "Column: " << count[4] << std::endl;
-      std::cout << "tx offset: " << m_tx_offset << std::endl;
-      std::cout << std::endl;
+      // std::cout << "Channel: " << count[0] << std::endl;
+      // std::cout << "Bankgroup: " << count[1] << std::endl;
+      // std::cout << "Bank: " << count[2] << std::endl;
+      // std::cout << "Row: " << count[3] << std::endl;
+      // std::cout << "Column: " << count[4] << std::endl;
+      // std::cout << "tx offset: " << m_tx_offset << std::endl;
+      // std::cout << std::endl;
     }
 };
 
@@ -244,12 +244,12 @@ public:
         req.addr_vec[lvl] = slice_lower_bits(addr, m_addr_bits[lvl]);
       }
     }
-    std::cout << "Channel: " << req.addr_vec[0] << std::endl;
-    std::cout << "Bankgroup: " << req.addr_vec[1] << std::endl;
-    std::cout << "Bank: " << req.addr_vec[2] << std::endl;
-    std::cout << "Row: " << req.addr_vec[3] << std::endl;
-    std::cout << "Column: " << req.addr_vec[4] << std::endl;
-    std::cout << std::endl;
+    // std::cout << "Channel: " << req.addr_vec[0] << std::endl;
+    // std::cout << "Bankgroup: " << req.addr_vec[1] << std::endl;
+    // std::cout << "Bank: " << req.addr_vec[2] << std::endl;
+    // std::cout << "Row: " << req.addr_vec[3] << std::endl;
+    // std::cout << "Column: " << req.addr_vec[4] << std::endl;
+    // std::cout << std::endl;
   }
 }; 
 
@@ -343,12 +343,12 @@ public:
    req.addr_vec[3] = slice_lower_bits(addr, m_addr_bits[3]); // row
    req.addr_vec[4] = (col_high << 2) + col_low;                          // column
 
-   std::cout << "Channel: " << req.addr_vec[0] << std::endl;
-   std::cout << "Bankgroup: " << req.addr_vec[1] << std::endl;
-   std::cout << "Bank: " << req.addr_vec[2] << std::endl;
-   std::cout << "Row: " << req.addr_vec[3] << std::endl;
-   std::cout << "Column: " << req.addr_vec[4] << std::endl;
-   std::cout << std::endl;
+  //  std::cout << "Channel: " << req.addr_vec[0] << std::endl;
+  //  std::cout << "Bankgroup: " << req.addr_vec[1] << std::endl;
+  //  std::cout << "Bank: " << req.addr_vec[2] << std::endl;
+  //  std::cout << "Row: " << req.addr_vec[3] << std::endl;
+  //  std::cout << "Column: " << req.addr_vec[4] << std::endl;
+  //  std::cout << std::endl;
 
  }
 };
