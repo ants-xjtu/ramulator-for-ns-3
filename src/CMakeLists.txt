@@ -10,6 +10,6 @@ add_subdirectory(dram_controller)
 target_sources(
   ramulator-exe
   PRIVATE 
-  latency-tb.cpp
+  bandwidth-tb.cpp
 )
 

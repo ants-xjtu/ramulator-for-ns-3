@@ -40,6 +40,8 @@ class HBMController final : public IDRAMController, public Implementation {
     size_t s_num_write_access = 0;
 
     size_t m_batch_size = 32;
+
+    bool need_wake = false;
   public:
     void init() override {
       m_scheduler = create_child_ifce<IScheduler>();
@@ -149,6 +151,11 @@ class HBMController final : public IDRAMController, public Implementation {
 
       std::cout << "hbm controller: send batch done" << std::endl;
 
+      if (m_txn_queue.size() + m_batch_size > m_txn_queue.max_size) {
+        // txn queue is full, need wakeup
+        need_wake = true;
+      }
+
       return true;
     }
 
@@ -238,7 +245,8 @@ class HBMController final : public IDRAMController, public Implementation {
 
       if (m_txn_queue.size() + m_batch_size <= m_txn_queue.max_size) {
         // if there is enough room, wake the upper level to send next batch
-        if (wakeup_callback) {
+        if (need_wake && wakeup_callback) {
+          need_wake = false;
           wakeup_callback(m_channel_id);
         }
       }

@@ -25,7 +25,7 @@ unsigned long long BANK_PER_GROUP = 4;
 unsigned long long DATA_GRAND = 32;
 
 unsigned long long BATCH_SIZE = 32 * CHANNEL_NUM; // # of reqs per batch
-unsigned long long BATCH_NUM = 1; // # of batch
+unsigned long long BATCH_NUM = 32; // # of batch
 unsigned long long STEP = PAGE_SIZE * BANK_GROUP_NUM * BANK_PER_GROUP;
 
 double NS = 1000000000.0;
@@ -145,9 +145,9 @@ int main() {
     std::cout << "Total read batches: " << read_batch << std::endl;
     std::cout << "Total write batches: " << write_batch << std::endl;
 
-    for (int i = 0; i < lats.size(); i++) {
-        std::cout << lats[i] << std::endl;
-    }
+    // for (int i = 0; i < lats.size(); i++) {
+    //     std::cout << lats[i] << std::endl;
+    // }
 
     return 0;
 }

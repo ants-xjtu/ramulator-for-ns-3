@@ -23,18 +23,18 @@ MemorySystem:
     # impl: Generic
     impl: HBMController
     Scheduler:
-      impl: FCFS
-      # impl: FRFCFS
+      # impl: FCFS
+      impl: FRFCFS
     RefreshManager:
       # impl: AllBank
       impl: HBMRefresh
     plugins:
        
   AddrMapper:
-    # impl: RoCoBaBgCh
+    impl: RoCoBaBgCh
     # impl: RoBaChCoBg
     # impl: RoCo3BaCo2Bg
     # impl: RoCo4Bg1BaCo1Bg1
     # impl: RoBg1BaCoBg1
     # impl: RoCo3Bg1BaCo2Bg1
-    impl: RoBaBgCoCh
+    # impl: RoBaBgCoCh
