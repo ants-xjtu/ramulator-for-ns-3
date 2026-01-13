@@ -139,17 +139,17 @@ class HBMController final : public IDRAMController, public Implementation {
     };
 
     bool send_batch(std::vector<Request>& batch) override {
-      std::cout << "hbm controller: send batch, size: " << batch.size() << std::endl;
+      // std::cout << "hbm controller: send batch, size: " << batch.size() << std::endl;
       if (m_txn_queue.size() + batch.size() > m_txn_queue.max_size) {
         return false;
       }
 
       for (auto &req : batch) {
-        std::cout << "hbm controller: send req type: " << req.type_id << std::endl;
+        // std::cout << "hbm controller: send req type: " << req.type_id << std::endl;
         send(req);
       }
 
-      std::cout << "hbm controller: send batch done" << std::endl;
+      // std::cout << "hbm controller: send batch done" << std::endl;
 
       if (m_txn_queue.size() + m_batch_size > m_txn_queue.max_size) {
         // txn queue is full, need wakeup
@@ -210,7 +210,7 @@ class HBMController final : public IDRAMController, public Implementation {
       if (request_found) {
         // If we find a real request to serve
         m_dram->issue_command(req_it->command, req_it->addr_vec);
-        std::cout << "issue cmd: " << req_it->command << " at tick " << m_clk << std::endl;
+        // std::cout << "issue cmd: " << req_it->command << " at tick " << m_clk << std::endl;
         // std::cout << "issue cmd to " << req_it->addr_vec[0] << " " << req_it->addr_vec[1] << " " << req_it->addr_vec[2] << std::endl;
         // std::cout << std::endl;
         // If we are issuing the last command, set depart clock cycle and move the request to the pending queue

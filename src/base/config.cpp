@@ -11,7 +11,7 @@ namespace fs = std::filesystem;
 
 YAML::Node Config::parse_config_file(const std::string& path_str, const std::vector<std::string>& params) {
   fs::path path(path_str);
-  std::cout << fs::current_path() << " " << path << std::endl; 
+  // std::cout << fs::current_path() << " " << path << std::endl; 
   if (!fs::exists(path)) {
     spdlog::error("Config file {} does not exist!", path_str);
     std::exit(-1);
