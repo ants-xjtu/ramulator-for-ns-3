@@ -25,7 +25,7 @@ unsigned long long BANK_PER_GROUP = 4;
 unsigned long long DATA_GRAND = 32;
 
 unsigned long long BATCH_SIZE = 32; // # of reqs per batch
-unsigned long long BATCH_NUM = 64; // # of batch
+unsigned long long BATCH_NUM = 256; // # of batch
 unsigned long long STEP = BATCH_SIZE * DATA_GRAND;
 
 double NS = 1000000000.0;
@@ -35,6 +35,7 @@ unsigned MAX_BAND = CHANNEL_NUM * DATA_GRAND * 8 / 2; // Gb/s
 
 int main() {
     assert(BATCH_SIZE * DATA_GRAND <= STEP);
+    assert(BATCH_NUM >= 2);
 
     // init memory system
     YAML::Node config = Ramulator::Config::parse_config_file("../switch_HBM_config.yaml", {});
@@ -50,21 +51,24 @@ int main() {
 
     std::cout << "Simulation start" << std::endl;
 
-    int batch_id = 0;
     int recv_req_callback = 0;
     int read_batch = 0;
     int write_batch = 0;
 
     int type = READ;
-    std::vector<Ramulator::Request> batch;
+
+    std::vector<uint64_t> batch_id;
+    batch_id.resize(CHANNEL_NUM);
+    
+    uint64_t total_req_finished = 0;
 
     // set wakeup callback
     memory_system->set_wakeup_callback([&](int channel_id) {
-        if (batch_id >= BATCH_NUM) {
+        if (batch_id[channel_id] >= BATCH_NUM) {
             return;
         }
 
-        std::cout << "wake up: " << batch_id << std::endl;
+        // std::cout << "wake up channel: " << channel_id << " with batch: " << batch_id[channel_id] << std::endl;
 
         if (type == READ) {
             read_batch++;
@@ -72,59 +76,58 @@ int main() {
             write_batch++;
         }
 
-        for (int i = 0; i < CHANNEL_NUM; i++) {
-            int ch = i;
-            for (int j = 0; j < BATCH_SIZE; j++) {
-                int ch = i;
-                auto addr = addr_start + j * DATA_GRAND;
-                batch.emplace_back(addr, type, batch_id, [&](Ramulator::Request& req){
-                    recv_req_callback++;
-                    // std::cout << "batch id: " << req.source_id << " " <<  req.depart << " " << req.type_id << std::endl;
-                    std::cout << recv_req_callback << std::endl;
-                });
-            }
-            memory_system->send_batch(batch, ch);
-            batch.clear();
+        std::vector<Ramulator::Request> batch;
+        for (int j = 0; j < BATCH_SIZE; j++) {
+            auto addr = addr_start + j * DATA_GRAND;
+            batch.emplace_back(addr, type, batch_id[channel_id], [&](Ramulator::Request& req){
+                total_req_finished++;
+                // std::cout << "batch id: " << req.source_id << " " <<  req.depart << " " << req.type_id << std::endl;
+                // std::cout << recv_req_callback << std::endl;
+            });
         }
+        memory_system->send_batch(batch, channel_id);
 
-        addr_start += CHANNEL_NUM * BATCH_SIZE;
-        batch_id++;
-        batch.clear();
+        addr_start += STEP;
+        batch_id[channel_id]++;
+        // std::cout << "wake up done" << std::endl;
     });
 
     std::cout << "send request" << std::endl;
-    while (batch_id < BATCH_NUM) {
+    while (true) {
         // std::cout << addr_start << std::endl;
         // int type = (batch_id) % 2;
-        
-        if (type == READ) {
-            read_batch++;
-        } else {
-            write_batch++;
-        }
 
+        std::vector<Ramulator::Request> batch;
         bool success = true;
         for (int i = 0; i < CHANNEL_NUM; i++) {
             int ch = i;
+
+            if (type == READ) {
+                read_batch++;
+            } else {
+                write_batch++;
+            }
+
             for (int j = 0; j < BATCH_SIZE; j++) {
                 auto addr = addr_start + j * DATA_GRAND;
-                batch.emplace_back(addr, type, batch_id, [&](Ramulator::Request& req){
-                    recv_req_callback++;
+                batch.emplace_back(addr, type, batch_id[ch], [&](Ramulator::Request& req){
+                    total_req_finished++;
                     // std::cout << "batch id: " << req.source_id << " " <<  req.depart << " " << req.type_id << std::endl;
-                    std::cout << recv_req_callback << std::endl;
+                    // std::cout << recv_req_callback << std::endl;
                 });
             }
             success &= memory_system->send_batch(batch, ch);
+            if (success) {
+                batch_id[ch]++;
+            }
             batch.clear();
         }
-        
+
         if (!success) {
             break;
         }
  
-        std::cout << "push out: " << batch_id << std::endl;
-        addr_start += CHANNEL_NUM * BATCH_SIZE;
-        batch_id++;
+        addr_start += STEP;
     }
     std::cout << "send request done" << std::endl;
 
@@ -132,8 +135,10 @@ int main() {
 
     while (true) {
         tick++;
+        // std::cout << "tick" << std::endl;
         memory_system->tick();
-        if (total_req == recv_req_callback) {
+        // std::cout << "tick done" << std::endl;
+        if (total_req_finished >= total_req * CHANNEL_NUM) {
             break;
         }
     }
@@ -143,9 +148,10 @@ int main() {
     std::cout << std::endl;
     memory_system->finalize();
     std::cout << "Simulation end" << std::endl;
-    std::cout << "batch size (in Byte) for each channel: " << BATCH_SIZE * DATA_GRAND << " B" << std::endl; 
+    std::cout << "batch size (in Byte) for each channel: " << BATCH_SIZE * DATA_GRAND << " B" << std::endl;
+    std::cout << "total req for each channel: " << total_req << std::endl;
     std::cout << "total ticks: " << tick << std::endl;
-    std::cout << "total data size for each channel: " << total_size << std::endl;
+    std::cout << "total data size for each channel: " << total_size << " B" << std::endl;
     std::cout << "max bandwidth of all channels: " << MAX_BAND << "Gb/s" << std::endl;
     std::cout << "Bandwidth of all channels: " << bandwidth << "Gb/s" << std::endl;
     std::cout << "Bandwidth usage: " << bandwidth / MAX_BAND * 100 << "%" << std::endl; 

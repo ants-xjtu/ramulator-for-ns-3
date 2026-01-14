@@ -20,7 +20,6 @@ class HBMSystem final : public IMemorySystem, public Implementation {
   public:
     int s_num_read_requests = 0;
     int s_num_write_requests = 0;
-    int s_num_other_requests = 0;
 
   public:
     void init() override { 
@@ -28,7 +27,7 @@ class HBMSystem final : public IMemorySystem, public Implementation {
       m_dram = create_child_ifce<IDRAM>();
       m_addr_mapper = create_child_ifce<IAddrMapper>();
 
-      int num_channels = m_dram->get_level_size("channel");   
+      int num_channels = m_dram->get_level_size("channel");
 
       // Create memory controllers
       for (int i = 0; i < num_channels; i++) {
@@ -43,7 +42,6 @@ class HBMSystem final : public IMemorySystem, public Implementation {
       register_stat(m_clk).name("memory_system_cycles");
       register_stat(s_num_read_requests).name("total_num_read_requests");
       register_stat(s_num_write_requests).name("total_num_write_requests");
-      register_stat(s_num_other_requests).name("total_num_other_requests");
     };
 
     void setup(IFrontEnd* frontend, IMemorySystem* memory_system) override { }
@@ -66,7 +64,6 @@ class HBMSystem final : public IMemorySystem, public Implementation {
             break;
           }
           default: {
-            s_num_other_requests++;
             break;
           }
         }
@@ -77,12 +74,24 @@ class HBMSystem final : public IMemorySystem, public Implementation {
     
     bool send_batch(std::vector<Request>& batch, int channel_id) override {
       bool is_success = false;
-
+      
+      int num_read = 0;
+      int num_write = 0;
       for (auto &req : batch) {
         m_addr_mapper->apply(req);
+        req.addr_vec[0] = channel_id;
+        if (req.type_id == Request::Type::Read) {
+          num_read++;
+        } else if (req.type_id == Request::Type::Write) {
+          num_write++;
+        }
       }
 
       is_success = m_controllers[channel_id]->send_batch(batch);
+      if (is_success) {
+        s_num_read_requests += num_read;
+        s_num_write_requests += num_write;
+      }
 
       return is_success;
     };
@@ -102,41 +111,10 @@ class HBMSystem final : public IMemorySystem, public Implementation {
     Clk_t get_clk() override {
       return m_clk;
     }
-  
-    std::vector<size_t> get_row_read_miss_times() const override {
-      std::vector<size_t> res;
-      for (auto controller : m_controllers) {
-        res.push_back(controller->get_row_read_miss_times());
-      }
-      return res;
-    }
-    
-    std::vector<size_t> get_row_write_miss_times() const override {
-      std::vector<size_t> res;
-      for (auto controller : m_controllers) {
-        res.push_back(controller->get_row_write_miss_times());
-      }
-      return res;
-    }
-
-    std::vector<size_t> get_row_read_access_times() const override {
-      std::vector<size_t> res;
-      for (auto controller : m_controllers) {
-        res.push_back(controller->get_row_read_access_times());
-      }
-      return res;
-    }
-
-    std::vector<size_t> get_row_write_access_times() const override {
-      std::vector<size_t> res;
-      for (auto controller : m_controllers) {
-        res.push_back(controller->get_row_write_access_times());
-      }
-      return res;
-    }
 
     void set_wakeup_callback(std::function<void(int)> cb) override {
       for (auto controller : m_controllers) {
+        // std::cout << "set controller callback: " << controller->m_channel_id << std::endl;
         controller->set_wakeup_callback(cb);
       }
     }

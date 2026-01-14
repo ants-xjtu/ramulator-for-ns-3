@@ -12,7 +12,6 @@
 #include "plugin.h"
 #include "refresh.h"
 
-
 namespace Ramulator {
 
 class IDRAMController : public Clocked<IDRAMController> {
@@ -48,11 +47,6 @@ class IDRAMController : public Clocked<IDRAMController> {
      * 
      */
     virtual void tick() = 0;
-
-    virtual size_t get_row_read_miss_times() const = 0;
-    virtual size_t get_row_read_access_times() const = 0;
-    virtual size_t get_row_write_miss_times() const = 0;
-    virtual size_t get_row_write_access_times() const = 0;
 
     virtual void set_wakeup_callback(std::function<void(int)> cb) {
       wakeup_callback = cb;

@@ -23,21 +23,13 @@ class HBMController final : public IDRAMController, public Implementation {
 
     std::vector<IControllerPlugin*> m_plugins;
 
-    size_t s_num_row_read_access = 0;    
-    size_t s_num_row_read_misses = 0;
-    size_t s_num_row_write_access = 0;
-    size_t s_num_row_write_misses = 0;
-
     size_t m_atomic_opsize = 0;
 
     //TODO: additive statistics
     size_t s_num_total_send = 0;
     size_t s_num_read_send = 0;
     size_t s_num_write_send = 0;
-    size_t s_num_others_send = 0;
-  
-    size_t s_num_read_access = 0;
-    size_t s_num_write_access = 0;
+    size_t s_num_refresh_send = 0;
 
     size_t m_batch_size = 32;
 
@@ -58,22 +50,14 @@ class HBMController final : public IDRAMController, public Implementation {
       register_stat(s_num_total_send).name("total received requests");
       register_stat(s_num_read_send).name("total read requests");
       register_stat(s_num_write_send).name("total write requests");
-      register_stat(s_num_others_send).name("total other requests");
-
-      register_stat(s_num_read_access).name("total read requests accessing dram");
-      register_stat(s_num_write_access).name("total write requests accessing dram");
-
-      register_stat(s_num_row_read_misses).name("total row buffer read miss times");
-      register_stat(s_num_row_write_misses).name("total row buffer write miss times");
-      register_stat(s_num_row_read_access).name("total row buffer read access times");
-      register_stat(s_num_row_write_access).name("total row buffer write access times");
+      register_stat(s_num_refresh_send).name("total refresh requests");
     };
 
     void setup(IFrontEnd* frontend, IMemorySystem* memory_system) override {
       m_dram = memory_system->get_ifce<IDRAM>();
       m_row_addr_idx = m_dram->m_levels("row");
       m_priority_buffer.max_size = 64;
-      m_txn_queue.max_size = 64;
+      m_txn_queue.max_size = 256;
       m_batch_size = 32;
     //   m_write_buffer.max_size = 2000;
       //TODO: set one atomic operation size
@@ -136,6 +120,7 @@ class HBMController final : public IDRAMController, public Implementation {
       }
 
       if (m_txn_queue.size() + m_batch_size > m_txn_queue.max_size) {
+        // std::cout << "channel " << m_channel_id << " need wake up" << std::endl;
         m_need_wakeup = true;
       }
 
@@ -149,7 +134,6 @@ class HBMController final : public IDRAMController, public Implementation {
       }
 
       for (auto &req : batch) {
-        // std::cout << "hbm controller: send req type: " << req.type_id << std::endl;
         send(req);
       }
 
@@ -172,9 +156,9 @@ class HBMController final : public IDRAMController, public Implementation {
         } else if (req.type_id == Request::Type::Write) {
           s_num_write_send++;
         //   m_buffer_used += m_atomic_opsize;
-        } else {
-          //TODO: check request type must be refersh
-          s_num_others_send++;
+        } else if (req.type_id == m_dram->m_requests("all-bank-refresh")) {
+          // TODO: check request type must be refersh
+          s_num_refresh_send++;
         }
       }
       return is_success;
@@ -183,15 +167,7 @@ class HBMController final : public IDRAMController, public Implementation {
     void tick() override {
       m_clk++;
         
-      /*       
-      std::cout << "tick: " << m_clk << std::endl;
-      std::cout << "controller: " << m_channel_id << std::endl;
-      std::cout << "write queue size: " << m_write_buffer.size() << std::endl;
-	  std::cout << "read queue size: " << m_read_buffer.size() << std::endl;
-      std::cout << "pending queue size: " << pending.size() << std::endl;   
-      */
       // 1. Serve completed reads
-      //serve_completed_reads_hit();
       serve_completed_reads();
       m_refresh->tick();
 
@@ -209,21 +185,16 @@ class HBMController final : public IDRAMController, public Implementation {
       if (request_found) {
         // If we find a real request to serve
         m_dram->issue_command(req_it->command, req_it->addr_vec);
-        // std::cout << "issue cmd: " << req_it->command << " at tick " << m_clk << std::endl;
-        // std::cout << "issue cmd to " << req_it->addr_vec[0] << " " << req_it->addr_vec[1] << " " << req_it->addr_vec[2] << std::endl;
-        // std::cout << std::endl;
         // If we are issuing the last command, set depart clock cycle and move the request to the pending queue
         if (req_it->command == req_it->final_command) {
           if (req_it->type_id == Request::Type::Read) {
             req_it->depart = m_clk + m_dram->m_read_latency;
             pending.push_back(*req_it);
-            s_num_row_read_access++;
             m_read_cnts++;
           } else if (req_it->type_id == Request::Type::Write) {
             // TODO: Add code to update statistics
             req_it->depart = m_clk + m_dram->m_write_latency;
             pending.push_back(*req_it);
-            s_num_row_write_access++;
             m_write_cnts++;
           }
           buffer->remove(req_it);
@@ -233,11 +204,6 @@ class HBMController final : public IDRAMController, public Implementation {
             buffer->remove(req_it);
             int read_cmd = m_dram->m_request_translations(Request::Type::Read);
             int write_cmd = m_dram->m_request_translations(Request::Type::Write);
-            if (req_it->final_command == read_cmd) {
-              s_num_row_read_misses++;
-            } else if (req_it->final_command == write_cmd) {
-              s_num_row_write_misses++;
-            }
           }
         }
       }
@@ -246,26 +212,12 @@ class HBMController final : public IDRAMController, public Implementation {
         // if there is enough room, wake the upper level to send next batch
         if (wakeup_callback && m_need_wakeup) {
           m_need_wakeup = false;
+          // std::cout << "wake up controller: " << m_channel_id << std::endl;
           wakeup_callback(m_channel_id);
         }
       }
     };
 
-    size_t get_row_read_miss_times() const override {
-      return s_num_row_read_misses;
-    }
-
-    size_t get_row_read_access_times() const override {
-      return s_num_row_write_access;
-    }
-
-    size_t get_row_write_miss_times() const override {
-      return s_num_row_write_misses;
-    }
-
-    size_t get_row_write_access_times() const override {
-      return s_num_row_write_access;
-    }
   /*
     void finalize() {
       YAML::Emitter emitter;
@@ -293,11 +245,6 @@ class HBMController final : public IDRAMController, public Implementation {
             if (req.depart - req.arrive > 1) {
               // Check if this requests accesses the DRAM or is being forwarded.
               // TODO add the stats back
-              if (req.type_id == Request::Type::Read) {
-                s_num_read_access++;
-              } else if (req.type_id == Request::Type::Write) {
-                s_num_write_access++;
-              }
             } else {
               // TODO: add the stats back
                 // s_num_read_forward++;

@@ -76,11 +76,6 @@ class IMemorySystem : public TopLevel<IMemorySystem> {
     
     virtual Clk_t get_clk() = 0;
 
-    virtual std::vector<size_t> get_row_read_miss_times() const = 0;
-    virtual std::vector<size_t> get_row_write_miss_times() const = 0;
-    virtual std::vector<size_t> get_row_read_access_times() const = 0;
-    virtual std::vector<size_t> get_row_write_access_times() const = 0;
-
     virtual void set_wakeup_callback(std::function<void(int)> cb) = 0;
 };
 

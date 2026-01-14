@@ -33,7 +33,8 @@ option(YAML_CPP_BUILD_TOOLS "Enable parse tools" OFF)
 option(YAML_BUILD_SHARED_LIBS "Build yaml-cpp as a shared library" OFF)
 FetchContent_Declare(
   yaml-cpp                             
-  GIT_REPOSITORY git@github.com:jbeder/yaml-cpp.git                       
+  GIT_REPOSITORY https://gh-proxy.org/https://github.com/jbeder/yaml-cpp.git
+  # GIT_TAG        0.8.0                     
   SOURCE_DIR     ${PROJECT_SOURCE_DIR}/ext/yaml-cpp
 )
 FetchContent_MakeAvailable(yaml-cpp)
@@ -43,8 +44,8 @@ message("Done configuring yaml-cpp.")
 message("Configuring spdlog...")
 FetchContent_Declare(
   spdlog                             
-  GIT_REPOSITORY git@github.com:gabime/spdlog.git
-  GIT_TAG        v1.16.0     
+  GIT_REPOSITORY https://gh-proxy.org/https://github.com/gabime/spdlog.git     
+  GIT_TAG        v1.17.0
   SOURCE_DIR     ${PROJECT_SOURCE_DIR}/ext/spdlog
 )
 FetchContent_MakeAvailable(spdlog)
@@ -54,8 +55,8 @@ message("Done configuring spdlog.")
 message("Configuring argparse...")
 FetchContent_Declare(
     argparse
-    GIT_REPOSITORY git@github.com:p-ranav/argparse.git
-    GIT_TAG        v2.9     
+    GIT_REPOSITORY https://gh-proxy.org/https://github.com/p-ranav/argparse.git
+    # GIT_TAG        v3.2
     SOURCE_DIR     ${PROJECT_SOURCE_DIR}/ext/argparse
 )
 FetchContent_MakeAvailable(argparse)

@@ -31,10 +31,10 @@ MemorySystem:
     plugins:
        
   AddrMapper:
-    impl: BgBaRoCo
+    # impl: BgBaRoCo
     # impl: RoBgBaCo
     # impl: RoBaBgCo
-    # impl: RoBaCoBg
+    impl: RoBaCoBg
     # impl: RoCo3BaCo2Bg
     # impl: RoCo2BaCo3Bg
     # impl: RoCo4Bg1BaCo1Bg1

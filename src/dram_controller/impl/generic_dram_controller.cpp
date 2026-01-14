@@ -29,12 +29,10 @@ class GenericDRAMController final : public IDRAMController, public Implementatio
 
     std::vector<IControllerPlugin*> m_plugins;
 
-    //size_t s_num_row_hits = 0;
     size_t s_num_row_read_access = 0;    
     size_t s_num_row_read_misses = 0;
     size_t s_num_row_write_access = 0;
     size_t s_num_row_write_misses = 0;
-    //size_t s_num_row_conflicts = 0;
 
     size_t m_atomic_opsize = 0;
   
@@ -264,21 +262,6 @@ class GenericDRAMController final : public IDRAMController, public Implementatio
       }
     };
 
-    size_t get_row_read_miss_times() const override {
-      return s_num_row_read_misses;
-    }
-
-    size_t get_row_read_access_times() const override {
-      return s_num_row_write_access;
-    }
-
-    size_t get_row_write_miss_times() const override {
-      return s_num_row_write_misses;
-    }
-
-    size_t get_row_write_access_times() const override {
-      return s_num_row_write_access;
-    }
   /*
     void finalize() {
       YAML::Emitter emitter;

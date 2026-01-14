@@ -95,38 +95,6 @@ class GenericDRAMSystem final : public IMemorySystem, public Implementation {
     Clk_t get_clk() override {
       return m_clk;
     }
-  
-    std::vector<size_t> get_row_read_miss_times() const override {
-      std::vector<size_t> res;
-      for (auto controller : m_controllers) {
-        res.push_back(controller->get_row_read_miss_times());
-      }
-      return res;
-    }
-    
-    std::vector<size_t> get_row_write_miss_times() const override {
-      std::vector<size_t> res;
-      for (auto controller : m_controllers) {
-        res.push_back(controller->get_row_write_miss_times());
-      }
-      return res;
-    }
-
-    std::vector<size_t> get_row_read_access_times() const override {
-      std::vector<size_t> res;
-      for (auto controller : m_controllers) {
-        res.push_back(controller->get_row_read_access_times());
-      }
-      return res;
-    }
-
-    std::vector<size_t> get_row_write_access_times() const override {
-      std::vector<size_t> res;
-      for (auto controller : m_controllers) {
-        res.push_back(controller->get_row_write_access_times());
-      }
-      return res;
-    }
 
     void set_wakeup_callback(std::function<void(int)> cb) override {
       for (auto controller : m_controllers) {
