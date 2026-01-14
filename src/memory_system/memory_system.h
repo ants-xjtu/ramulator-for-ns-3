@@ -51,7 +51,7 @@ class IMemorySystem : public TopLevel<IMemorySystem> {
      */
     virtual bool send(Request req) = 0;
 
-    virtual bool send_batch(std::vector<Request>& batch) = 0;
+    virtual bool send_batch(std::vector<Request>& batch, int channel_id = 0) = 0;
 
     /**
      * @brief         Ticks the memory system

@@ -8,14 +8,14 @@ Frontend:
 
 
 MemorySystem:
-  impl: GenericDRAM
+  impl: HBMSystem
   clock_ratio: 1
 
   DRAM:
     impl: HBM
     org:
       preset: HBM_2Gb
-      channel: 1
+      channel: 8
     timing:
       preset: HBM_2Gbps
 
@@ -31,10 +31,12 @@ MemorySystem:
     plugins:
        
   AddrMapper:
-    impl: RoCoBaBgCh
-    # impl: RoBaChCoBg
+    impl: BgBaRoCo
+    # impl: RoBgBaCo
+    # impl: RoBaBgCo
+    # impl: RoBaCoBg
     # impl: RoCo3BaCo2Bg
+    # impl: RoCo2BaCo3Bg
     # impl: RoCo4Bg1BaCo1Bg1
     # impl: RoBg1BaCoBg1
     # impl: RoCo3Bg1BaCo2Bg1
-    # impl: RoBaBgCoCh

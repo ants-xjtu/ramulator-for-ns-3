@@ -76,17 +76,8 @@ class GenericDRAMSystem final : public IMemorySystem, public Implementation {
       return is_success;
     };
     
-    bool send_batch(std::vector<Request>& batch) override {
-      bool is_success = false;
-      // std::cout << "before apply" << std::endl;
-      for (auto &req : batch) {
-        m_addr_mapper->apply(req);
-      }
-      // std::cout << "after apply" << std::endl;
-      int channel_id = batch[0].addr_vec[0];
-      is_success = m_controllers[channel_id]->send_batch(batch);
-
-      return is_success;
+    bool send_batch(std::vector<Request>& batch, int channel_id) override {
+      return false;
     };
 
     void tick() override {

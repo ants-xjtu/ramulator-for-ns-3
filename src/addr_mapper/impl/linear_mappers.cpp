@@ -133,128 +133,11 @@ class MOP4CLXOR final : public LinearMapperBase, public Implementation {
     }
 };
 
-  /** RoBaBgCoCh address mapper, used in HBM with legacy mode
-   * ----------------------------------------------------------------
-   * |         Row        | Bank | Bank Group | Column |   Channel  |
-   * ----------------------------------------------------------------
-   */
-  class RoBaBgCoCh final : public LinearMapperBase, public Implementation {
-    RAMULATOR_REGISTER_IMPLEMENTATION(IAddrMapper, RoBaBgCoCh, "RoBaBgCoCh", "Applies a RoBaBgCoCh mapping to the address");
+// address mapper for HBM
+// do not set channel in these below mappers
 
-  public:
-    void init() override { 
-    };
-
-    void setup(IFrontEnd* frontend, IMemorySystem* memory_system) override {
-      LinearMapperBase::setup(frontend, memory_system);
-    }
-
-    void apply(Request& req) override {
-      req.addr_vec.resize(m_num_levels, -1);
-      Addr_t addr = req.addr >> m_tx_offset;
-      //set channel
-      req.addr_vec[0] = slice_lower_bits(addr, m_addr_bits[0]);
-      //set column
-      req.addr_vec[m_col_bits_idx] = slice_lower_bits(addr, m_addr_bits[m_col_bits_idx]); 
-      //set bg, ba and ro
-      for (int lvl = 1; lvl < m_col_bits_idx; lvl++) {
-        //this check may be reduntant
-        if (m_addr_bits[lvl] > 0) {
-          req.addr_vec[lvl] = slice_lower_bits(addr, m_addr_bits[lvl]);
-        }
-      }
-      // std::cout << "Channel: " << req.addr_vec[0] << std::endl;
-      // std::cout << "Bankgroup: " << req.addr_vec[1] << std::endl;
-      // std::cout << "Bank: " << req.addr_vec[2] << std::endl;
-      // std::cout << "Row: " << req.addr_vec[3] << std::endl;
-      // std::cout << "Column: " << req.addr_vec[4] << std::endl;
-      // std::cout << std::endl;
-    }
-  };
-
-class RoBaBgChCo final: public LinearMapperBase, public Implementation {
-   RAMULATOR_REGISTER_IMPLEMENTATION(IAddrMapper, RoBaBgChCo, "RoBaBgChCo", "Applies a RoBaBgCoCh mapping to the address");
-public:
-  void init() override { };
-
-  void setup(IFrontEnd* frontend, IMemorySystem* memory_system) override {
-    LinearMapperBase::setup(frontend, memory_system);
-  }
- 
-  void apply(Request& req) override {
-    req.addr_vec.resize(m_num_levels, -1);
-    Addr_t addr = req.addr >> m_tx_offset;
-    req.addr_vec[m_col_bits_idx] = slice_lower_bits(addr, m_addr_bits[m_col_bits_idx]);
-    req.addr_vec[0] = slice_lower_bits(addr, m_addr_bits[0]);
-    for (int lvl = 1; lvl < m_col_bits_idx; lvl++) {
-      if (m_addr_bits[lvl] > 0) {
-        req.addr_vec[lvl] = slice_lower_bits(addr, m_addr_bits[lvl]);
-      }
-    }
-  }
-}; 
-
-
-class RoCoBaBgCh final: public LinearMapperBase, public Implementation {
-   RAMULATOR_REGISTER_IMPLEMENTATION(IAddrMapper, RoCoBaBgCh, "RoCoBaBgCh", "Applies a RoCoBgCh mapping to the address");
-public:
-  void init() override { };
-
-  void setup(IFrontEnd* frontend, IMemorySystem* memory_system) override {
-    LinearMapperBase::setup(frontend, memory_system);
-  }
- 
-  void apply(Request& req) override {
-    req.addr_vec.resize(m_num_levels, -1);
-    Addr_t addr = req.addr >> m_tx_offset;
-    req.addr_vec[0] = slice_lower_bits(addr, m_addr_bits[0]);
-    for (int lvl = 1; lvl < m_row_bits_idx; lvl++) {
-      if (m_addr_bits[lvl] > 0) {
-        req.addr_vec[lvl] = slice_lower_bits(addr, m_addr_bits[lvl]);
-      }
-    }
-    req.addr_vec[m_col_bits_idx] = slice_lower_bits(addr, m_addr_bits[m_col_bits_idx]);
-    req.addr_vec[m_row_bits_idx] = slice_lower_bits(addr, m_addr_bits[m_row_bits_idx]);
-    // std::cout << "Channel: " << req.addr_vec[0] << std::endl;
-    // std::cout << "Bankgroup: " << req.addr_vec[1] << std::endl;
-    // std::cout << "Bank: " << req.addr_vec[2] << std::endl;
-    // std::cout << "Row: " << req.addr_vec[3] << std::endl;
-    // std::cout << "Column: " << req.addr_vec[4] << std::endl;
-    // std::cout << std::endl;
-  }
-}; 
-
-class RoBaChCoBg final: public LinearMapperBase, public Implementation {
-   RAMULATOR_REGISTER_IMPLEMENTATION(IAddrMapper, RoBaChCoBg, "RoBaChCoBg", "Applies a RoBaBgCoCh mapping to the address");
-public:
-  void init() override { };
-
-  void setup(IFrontEnd* frontend, IMemorySystem* memory_system) override {
-    LinearMapperBase::setup(frontend, memory_system);
-  }
- 
-  void apply(Request& req) override {
-    req.addr_vec.resize(m_num_levels, -1);
-    Addr_t addr = req.addr >> m_tx_offset;
-    req.addr_vec[m_bg_bits_idx] = slice_lower_bits(addr, m_addr_bits[m_bg_bits_idx]);
-    req.addr_vec[m_col_bits_idx] = slice_lower_bits(addr, m_addr_bits[m_col_bits_idx]); 
-    req.addr_vec[0] = slice_lower_bits(addr, m_addr_bits[0]);
-    for (int lvl = 2; lvl < m_col_bits_idx; lvl++) {
-      if (m_addr_bits[lvl] > 0) {
-        req.addr_vec[lvl] = slice_lower_bits(addr, m_addr_bits[lvl]);
-      }
-    }
-    // std::cout << "Channel: " << req.addr_vec[0] << std::endl;
-    // std::cout << "Bankgroup: " << req.addr_vec[1] << std::endl;
-    // std::cout << "Bank: " << req.addr_vec[2] << std::endl;
-    // std::cout << "Row: " << req.addr_vec[3] << std::endl;
-    // std::cout << "Column: " << req.addr_vec[4] << std::endl;
-    // std::cout << std::endl;
-  }
-}; 
-
-class RoCo3BaCo2Bg final: public LinearMapperBase, public Implementation {
-  RAMULATOR_REGISTER_IMPLEMENTATION(IAddrMapper, RoCo3BaCo2Bg, "RoCo3BaCo2Bg", "Applies a RoCo3BaCo2Bg mapping to the address");
+class BgBaRoCo final: public LinearMapperBase, public Implementation {
+  RAMULATOR_REGISTER_IMPLEMENTATION(IAddrMapper, BgBaRoCo, "BgBaRoCo", "Applies a BgBaRoCo mapping to the address");
 public:
  void init() override { };
 
@@ -263,17 +146,127 @@ public:
  }
 
  void apply(Request& req) override {
-   req.addr_vec.resize(m_num_levels, -1);
-   Addr_t addr = req.addr >> m_tx_offset;
-   req.addr_vec[0] = slice_lower_bits(addr, m_addr_bits[0]); // channel
-   req.addr_vec[1] = slice_lower_bits(addr, m_addr_bits[1]); // bankgroup
-   auto col_low = slice_lower_bits(addr, 2); 
-   req.addr_vec[2] = slice_lower_bits(addr, m_addr_bits[2]); // bank
-   auto col_high = slice_lower_bits(addr, 3);
-   req.addr_vec[3] = slice_lower_bits(addr, m_addr_bits[3]); // row
-   req.addr_vec[4] = (col_high << 2) + col_low; // column
+    req.addr_vec.resize(m_num_levels, -1);
+    Addr_t addr = req.addr >> m_tx_offset;
+    req.addr_vec[0] = 0; // do not set channel
+    req.addr_vec[4] = slice_lower_bits(addr, m_addr_bits[4]); // column
+    req.addr_vec[3] = slice_lower_bits(addr, m_addr_bits[3]); // row
+    req.addr_vec[2] = slice_lower_bits(addr, m_addr_bits[2]); // bank
+    req.addr_vec[1] = slice_lower_bits(addr, m_addr_bits[1]); // bankgroup
  }
 };
+
+class RoBgBaCo final: public LinearMapperBase, public Implementation {
+  RAMULATOR_REGISTER_IMPLEMENTATION(IAddrMapper, RoBgBaCo, "RoBgBaCo", "Applies a RoBgBaCo mapping to the address");
+public:
+  void init() override { };
+
+  void setup(IFrontEnd* frontend, IMemorySystem* memory_system) override {
+    LinearMapperBase::setup(frontend, memory_system);
+  }
+
+  void apply(Request& req) override {
+    req.addr_vec.resize(m_num_levels, -1);
+    Addr_t addr = req.addr >> m_tx_offset;
+    req.addr_vec[0] = 0; // do not set channel
+    req.addr_vec[4] = slice_lower_bits(addr, m_addr_bits[4]); // column
+    req.addr_vec[2] = slice_lower_bits(addr, m_addr_bits[2]); // bank
+    req.addr_vec[1] = slice_lower_bits(addr, m_addr_bits[1]); // bankgroup
+    req.addr_vec[3] = slice_lower_bits(addr, m_addr_bits[3]); // row
+  }
+};
+
+class RoBaBgCo final: public LinearMapperBase, public Implementation {
+  RAMULATOR_REGISTER_IMPLEMENTATION(IAddrMapper, RoBaBgCo, "RoBaBgCo", "Applies a RoBaBgCo mapping to the address");
+public:
+  void init() override { };
+
+  void setup(IFrontEnd* frontend, IMemorySystem* memory_system) override {
+    LinearMapperBase::setup(frontend, memory_system);
+  }
+
+  void apply(Request& req) override {
+    req.addr_vec.resize(m_num_levels, -1);
+    Addr_t addr = req.addr >> m_tx_offset;
+    req.addr_vec[0] = 0; // do not set channel
+    req.addr_vec[4] = slice_lower_bits(addr, m_addr_bits[4]); // column
+    req.addr_vec[1] = slice_lower_bits(addr, m_addr_bits[1]); // bankgroup
+    req.addr_vec[2] = slice_lower_bits(addr, m_addr_bits[2]); // bank
+    req.addr_vec[3] = slice_lower_bits(addr, m_addr_bits[3]); // row
+  }
+};
+
+class RoBaCoBg final: public LinearMapperBase, public Implementation {
+  RAMULATOR_REGISTER_IMPLEMENTATION(IAddrMapper, RoBaCoBg, "RoBaCoBg", "Applies a RoBaCoBg mapping to the address");
+public:
+  void init() override { };
+
+  void setup(IFrontEnd* frontend, IMemorySystem* memory_system) override {
+    LinearMapperBase::setup(frontend, memory_system);
+  }
+
+  void apply(Request& req) override {
+    req.addr_vec.resize(m_num_levels, -1);
+    Addr_t addr = req.addr >> m_tx_offset;
+    req.addr_vec[0] = 0; // do not set channel
+    req.addr_vec[1] = slice_lower_bits(addr, m_addr_bits[1]); // bankgroup
+    req.addr_vec[4] = slice_lower_bits(addr, m_addr_bits[4]); // column
+    req.addr_vec[2] = slice_lower_bits(addr, m_addr_bits[2]); // bank
+    req.addr_vec[3] = slice_lower_bits(addr, m_addr_bits[3]); // row
+  }
+};
+
+class RoCo3BaCo2Bg final: public LinearMapperBase, public Implementation {
+  RAMULATOR_REGISTER_IMPLEMENTATION(IAddrMapper, RoCo3BaCo2Bg, "RoCo3BaCo2Bg", "Applies a RoCo3BaCo2Bg mapping to the address");
+public:
+  void init() override { };
+
+  void setup(IFrontEnd* frontend, IMemorySystem* memory_system) override {
+    LinearMapperBase::setup(frontend, memory_system);
+  }
+
+  void apply(Request& req) override {
+    req.addr_vec.resize(m_num_levels, -1);
+    Addr_t addr = req.addr >> m_tx_offset;
+    req.addr_vec[0] = 0; // do not set channel
+    req.addr_vec[1] = slice_lower_bits(addr, m_addr_bits[1]); // bankgroup
+    auto col_low = slice_lower_bits(addr, 2); 
+    req.addr_vec[2] = slice_lower_bits(addr, m_addr_bits[2]); // bank
+    auto col_high = slice_lower_bits(addr, 3);
+    req.addr_vec[3] = slice_lower_bits(addr, m_addr_bits[3]); // row
+    req.addr_vec[4] = (col_high << 2) + col_low; // column
+  }
+};
+
+class RoCo2BaCo3Bg final: public LinearMapperBase, public Implementation {
+  RAMULATOR_REGISTER_IMPLEMENTATION(IAddrMapper, RoCo2BaCo3Bg, "RoCo2BaCo3Bg", "Applies a RoCo2BaCo3Bg mapping to the address");
+public:
+ void init() override { };
+
+ void setup(IFrontEnd* frontend, IMemorySystem* memory_system) override {
+   LinearMapperBase::setup(frontend, memory_system);
+ }
+
+ void apply(Request& req) override {
+    req.addr_vec.resize(m_num_levels, -1);
+    Addr_t addr = req.addr >> m_tx_offset;
+    req.addr_vec[0] = 0; // do not set channel
+    req.addr_vec[1] = slice_lower_bits(addr, m_addr_bits[1]); // bankgroup
+    auto col_low = slice_lower_bits(addr, 3); // co3
+    req.addr_vec[2] = slice_lower_bits(addr, m_addr_bits[2]); // bank
+    auto col_high = slice_lower_bits(addr, 2); // co2 
+    req.addr_vec[3] = slice_lower_bits(addr, m_addr_bits[3]); // row
+    req.addr_vec[4] = (col_high << 3) + col_low; // column
+
+    // std::cout << "Channel: " << req.addr_vec[0] << std::endl;
+    // std::cout << "Bankgroup: " << req.addr_vec[1] << std::endl;
+    // std::cout << "Bank: " << req.addr_vec[2] << std::endl;
+    // std::cout << "Row: " << req.addr_vec[3] << std::endl;
+    // std::cout << "Column: " << req.addr_vec[4] << std::endl;
+    // std::cout << std::endl;
+  }
+};
+
 
 class RoCo4Bg1BaCo1Bg1 final: public LinearMapperBase, public Implementation {
   RAMULATOR_REGISTER_IMPLEMENTATION(IAddrMapper, RoCo4Bg1BaCo1Bg1, "RoCo4Bg1BaCo1Bg1", "Applies a RoCo4Bg1BaCo1Bg1 mapping to the address");
@@ -287,7 +280,7 @@ public:
  void apply(Request& req) override {
    req.addr_vec.resize(m_num_levels, -1);
    Addr_t addr = req.addr >> m_tx_offset;
-   req.addr_vec[0] = slice_lower_bits(addr, m_addr_bits[0]); // channel
+   req.addr_vec[0] = 0; // do not set channel
    auto bg_low = slice_lower_bits(addr, 1);
    auto col_low = slice_lower_bits(addr, 1);
    req.addr_vec[2] = slice_lower_bits(addr, m_addr_bits[2]); // bank;
@@ -311,7 +304,7 @@ public:
  void apply(Request& req) override {
    req.addr_vec.resize(m_num_levels, -1);
    Addr_t addr = req.addr >> m_tx_offset;
-   req.addr_vec[0] = slice_lower_bits(addr, m_addr_bits[0]); // channel
+   req.addr_vec[0] = 0; // do not set channel
    auto bg_low = slice_lower_bits(addr, 1);
    req.addr_vec[4] = slice_lower_bits(addr, m_addr_bits[4]); // column
    req.addr_vec[2] = slice_lower_bits(addr, m_addr_bits[2]); // bank;
@@ -333,7 +326,7 @@ public:
  void apply(Request& req) override {
    req.addr_vec.resize(m_num_levels, -1);
    Addr_t addr = req.addr >> m_tx_offset;
-   req.addr_vec[0] = slice_lower_bits(addr, m_addr_bits[0]); // channel
+   req.addr_vec[0] = 0; // do not set channel
    auto bg_low = slice_lower_bits(addr, 1);
    auto col_low = slice_lower_bits(addr, 2);
    req.addr_vec[2] = slice_lower_bits(addr, m_addr_bits[2]); // bank;
@@ -353,41 +346,4 @@ public:
  }
 };
 
-  /* Address mapper for HBM2 with pesudo channel enabled
-   * TODO: determine address mapping mechanism
-   * -------------------------------------------------------------------------
-   * |      Row      | Bank | Bank Group | Column | Pesudo Channel | Channel |
-   * -------------------------------------------------------------------------
-   */
-  class HBM2AddrMapper final : public LinearMapperBase, public Implementation {
-    RAMULATOR_REGISTER_IMPLEMENTATION(IAddrMapper, HBM2AddrMapper, "HBM2AdderMapper", "Applies a HBM2AdderMapper mapping to the address");
-   
-  public:
-    void init() override { };
-
-    void setup(IFrontEnd* frontend, IMemorySystem* memory_system) override {
-      LinearMapperBase::setup(frontend, memory_system);
-    }
-
-    void apply(Request& req) override {
-      //TODO: Implement mapping mechanism for HBM2(pesudo channel mode)
-      req.addr_vec.resize(m_num_levels, -1);
-      Addr_t addr = req.addr >> m_tx_offset;
-      //set channel
-      req.addr_vec[0] = slice_lower_bits(addr, m_addr_bits[0]);
-      //set pesudo channel
-      req.addr_vec[1] = slice_lower_bits(addr, m_addr_bits[1]);
-      //set column
-      req.addr_vec[m_col_bits_idx] = slice_lower_bits(addr, m_addr_bits[m_col_bits_idx]);
-      //set bg, ba and ro
-      for (int lvl = 1; lvl < m_col_bits_idx; lvl++) {
-        //this check may be reduntant
-        if (m_addr_bits[lvl] > 0) {
-          req.addr_vec[lvl] = slice_lower_bits(addr, m_addr_bits[lvl]);
-        }
-      } 
-    }
-  };
-
-  
 }   // namespace Ramulator
