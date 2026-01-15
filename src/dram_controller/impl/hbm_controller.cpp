@@ -86,6 +86,7 @@ class HBMController final : public IDRAMController, public Implementation {
           // The request will depart at the next cycle
           req.arrive = m_clk;
           req.depart = m_clk + 1;
+          it->depart = m_clk + 1; // set next time to finish
           pending.emplace_back(*it); // append this write first
           pending.emplace_back(req); // then append this read
           m_txn_queue.remove(it); // remove this write request
@@ -241,7 +242,7 @@ class HBMController final : public IDRAMController, public Implementation {
      */
     void serve_completed_reads() {
       if (pending.size()) {
-        // Check the first pending request
+        // Check the ready pending request
         for (auto it = pending.begin(); it != pending.end(); ++it) {
           auto req = *it;
           if (req.depart <= m_clk) {
