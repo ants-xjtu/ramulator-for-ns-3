@@ -30,6 +30,8 @@ struct Request {
   Clk_t arrive = -1;   // Clock cycle when the request arrive at the memory controller
   Clk_t depart = -1;   // Clock cycle when the request depart the memory controller
 
+  bool forward = false;
+
   std::function<void(Request&)> callback;
 
   Request(Addr_t addr, int type);
