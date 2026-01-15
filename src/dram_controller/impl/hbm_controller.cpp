@@ -1,6 +1,7 @@
 #include "base/request.h"
 #include "dram_controller/controller.h"
 #include "memory_system/memory_system.h"
+#include <cstddef>
 #include <vector>
 
 namespace Ramulator {
@@ -31,6 +32,8 @@ class HBMController final : public IDRAMController, public Implementation {
     size_t s_num_write_send = 0;
     size_t s_num_refresh_send = 0;
 
+    size_t s_num_read_forward = 0;
+
     size_t m_batch_size = 32;
 
     bool m_need_wakeup = false;
@@ -51,6 +54,8 @@ class HBMController final : public IDRAMController, public Implementation {
       register_stat(s_num_read_send).name("total read requests");
       register_stat(s_num_write_send).name("total write requests");
       register_stat(s_num_refresh_send).name("total refresh requests");
+
+      register_stat(s_num_read_forward).name("total read bypass dram");
     };
 
     void setup(IFrontEnd* frontend, IMemorySystem* memory_system) override {
@@ -72,26 +77,25 @@ class HBMController final : public IDRAMController, public Implementation {
       // Forward existing write requests to incoming read requests
       // TODO: If incoming read request hit one existing write request, then retrieve data directly
       // from write buffer and cancel this write request.
-      // if (req.type_id == Request::Type::Read) {
-      //   auto compare_addr = [req](const Request& wreq) {
-      //     return wreq.addr == req.addr;
-      //   };
-      //   auto it = std::find_if(m_txn_queue.begin(), m_txn_queue.end(), compare_addr);
-      //   if (it != m_txn_queue.end()) {
-      //     // The request will depart at the next cycle
-      //     req.arrive = m_clk;
-      //     req.depart = m_clk + 1;
-      //     pending.emplace_back(req);
-      //     // TODO: update some statics
-      //   //   s_num_write_cancel++;
-      //     s_num_read_send++;
-      //     s_num_total_send++;
-      //     // s_num_read_forward++;
-      //   //   if (req.callback)
-      //   //     req.callback(req);
-      //     return true;
-      //   }
-      // }
+      if (req.type_id == Request::Type::Read) {
+        auto compare_addr = [req](const Request& wreq) {
+          return wreq.addr == req.addr;
+        };
+        auto it = std::find_if(m_txn_queue.begin(), m_txn_queue.end(), compare_addr);
+        if (it != m_txn_queue.end() && it->type_id == Request::Type::Write) {
+          // The request will depart at the next cycle
+          req.arrive = m_clk;
+          req.depart = m_clk + 1;
+          pending.emplace_back(*it); // append this write first
+          pending.emplace_back(req); // then append this read
+          m_txn_queue.remove(it); // remove this write request
+          // update statistics
+          s_num_read_send++;
+          s_num_total_send++;
+          s_num_read_forward++;
+          return true;
+        }
+      }
 
       // Else, enqueue them to corresponding buffer based on request type id
       bool is_success = false;

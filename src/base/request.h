@@ -3,7 +3,6 @@
 
 #include <functional>
 #include <list>
-#include <vector>
 
 #include "base/type.h"
 
