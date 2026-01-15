@@ -58,7 +58,7 @@ struct ReqBuffer {
       return false;
     }
   }
-  
+  // 
   void remove(iterator it) {
     buffer.erase(it);
   }
