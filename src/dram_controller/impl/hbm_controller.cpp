@@ -96,7 +96,7 @@ class HBMController final : public IDRAMController, public Implementation {
         }
 
         it = std::find_if(m_active_buffer.begin(), m_active_buffer.end(), compare_addr);
-        if (it != m_txn_queue.end()) {
+        if (it != m_active_buffer.end()) {
           // directly send it to active buffer
           req.arrive = m_clk;
           m_active_buffer.enqueue(req);
