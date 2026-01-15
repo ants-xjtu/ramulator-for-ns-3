@@ -84,10 +84,11 @@ class HBMController final : public IDRAMController, public Implementation {
           // The request will depart at the next cycle
           req.arrive = m_clk;
           req.depart = m_clk + 1;
-          it->depart = m_clk + 1; // set next time to finish
-          pending.emplace_back(*it); // append this write first
+          // cancel this write
+          // it->depart = m_clk + 1; // set next time to finish
+          // pending.emplace_back(*it); // append this write first
+          // m_txn_queue.remove(it); // remove this write request
           pending.emplace_back(req); // then append this read
-          m_txn_queue.remove(it); // remove this write request
           // update statistics
           s_num_read_send++;
           s_num_total_send++;
