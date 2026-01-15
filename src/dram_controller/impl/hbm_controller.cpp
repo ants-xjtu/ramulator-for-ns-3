@@ -80,7 +80,7 @@ class HBMController final : public IDRAMController, public Implementation {
           return wreq.addr == req.addr;
         };
         auto it = std::find_if(m_txn_queue.begin(), m_txn_queue.end(), compare_addr);
-        if (it != m_txn_queue.end() && it->type_id == Request::Type::Write) {
+        if (it != m_txn_queue.end()) {
           // The request will depart at the next cycle
           req.arrive = m_clk;
           req.depart = m_clk + 1;
@@ -92,6 +92,17 @@ class HBMController final : public IDRAMController, public Implementation {
           s_num_read_send++;
           s_num_total_send++;
           s_num_read_forward++;
+          return true;
+        }
+
+        it = std::find_if(m_active_buffer.begin(), m_active_buffer.end(), compare_addr);
+        if (it != m_txn_queue.end()) {
+          // directly send it to active buffer
+          req.arrive = m_clk;
+          m_active_buffer.enqueue(req);
+          // update statistics
+          s_num_read_send++;
+          s_num_total_send++;
           return true;
         }
       }
@@ -272,8 +283,8 @@ class HBMController final : public IDRAMController, public Implementation {
         }
       }
 
-      // Step 2, schedule refresh command
       if (!request_found) {
+        // Step 2, schedule refresh command
         if (m_priority_buffer.size() != 0) {
           req_buffer = &m_priority_buffer;
           req_it = m_priority_buffer.begin();
@@ -291,6 +302,22 @@ class HBMController final : public IDRAMController, public Implementation {
           if (req_it = m_scheduler->get_best_request(buffer); req_it != buffer.end()) {
             request_found = m_dram->check_ready(req_it->command, req_it->addr_vec);
             req_buffer = &buffer;
+          }
+        }
+
+        // Step 4, check if this command will close an active row
+        if (request_found) {
+          if (m_dram->m_command_meta(req_it->command).is_closing) {
+            std::vector<Addr_t> rowgroup((req_it->addr_vec).begin(), (req_it->addr_vec).begin() + m_row_addr_idx);
+
+            // Search the active buffer with the row address (inkl. banks, etc.)
+            for (auto _it = m_active_buffer.begin(); _it != m_active_buffer.end(); _it++) {
+              std::vector<Addr_t> _it_rowgroup(_it->addr_vec.begin(), _it->addr_vec.begin() + m_row_addr_idx);
+              if (rowgroup == _it_rowgroup) {
+                // Invalidate this scheduling outcome if we are to interrupt a request in the active buffer
+                request_found = false;
+              }
+            }
           }
         }
       }
