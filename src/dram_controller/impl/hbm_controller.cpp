@@ -60,7 +60,7 @@ class HBMController final : public IDRAMController, public Implementation {
       m_dram = memory_system->get_ifce<IDRAM>();
       m_row_addr_idx = m_dram->m_levels("row");
       m_priority_buffer.max_size = 64;
-      m_txn_queue.max_size = 128;
+      m_txn_queue.max_size = 32;
       m_batch_size = 32;
     //   m_write_buffer.max_size = 2000;
       //TODO: set one atomic operation size
