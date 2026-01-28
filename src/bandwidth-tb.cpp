@@ -1,5 +1,6 @@
 #include <cassert>
 #include <cmath>
+#include <cstddef>
 #include <cstdlib>
 #include <iostream>
 #include <ostream>
@@ -62,34 +63,50 @@ int main() {
     
     uint64_t total_req_finished = 0;
 
-    // set wakeup callback
-    memory_system->set_wakeup_callback([&](int channel_id) {
-        if (batch_id[channel_id] >= BATCH_NUM) {
-            return;
+    size_t batch_size = 32;
+    std::vector<size_t> txn_queue_size;
+    std::vector<size_t> max_txn_queue_size;
+    
+    txn_queue_size.resize(CHANNEL_NUM, 0);
+    max_txn_queue_size.resize(CHANNEL_NUM, 64);
+
+    memory_system->set_req_enqueue_callback([&](int channel_id) {
+        std::cout << "channel: " << channel_id << " enqueue one req" << std::endl;
+        txn_queue_size[channel_id] += 1;
+    });
+
+    memory_system->set_req_dequeue_callback([&](int channel_id) {
+        txn_queue_size[channel_id] -= 1;
+
+        if (max_txn_queue_size[channel_id] - txn_queue_size[channel_id] >= batch_size) {
+            // std::cout << "channel: " << channel_id << " send next batch" << std::endl;
+            if (batch_id[channel_id] >= BATCH_NUM) {
+                return;
+            }
+
+            // std::cout << "wake up channel: " << channel_id << " with batch: " << batch_id[channel_id] << std::endl;
+
+            if (type == READ) {
+                read_batch++;
+            } else {
+                write_batch++;
+            }
+
+            std::vector<Ramulator::Request> batch;
+            for (int j = 0; j < BATCH_SIZE; j++) {
+                auto addr = addr_start + j * DATA_GRAND;
+                batch.emplace_back(addr, type, batch_id[channel_id], [&](Ramulator::Request& req){
+                    total_req_finished++;
+                    // std::cout << "batch id: " << req.source_id << " " <<  req.depart << " " << req.type_id << std::endl;
+                    // std::cout << recv_req_callback << std::endl;
+                });
+            }
+            memory_system->send_batch(batch, channel_id);
+
+            addr_start += STEP;
+            batch_id[channel_id]++;
+            // std::cout << "wake up done" << std::endl;
         }
-
-        // std::cout << "wake up channel: " << channel_id << " with batch: " << batch_id[channel_id] << std::endl;
-
-        if (type == READ) {
-            read_batch++;
-        } else {
-            write_batch++;
-        }
-
-        std::vector<Ramulator::Request> batch;
-        for (int j = 0; j < BATCH_SIZE; j++) {
-            auto addr = addr_start + j * DATA_GRAND;
-            batch.emplace_back(addr, type, batch_id[channel_id], [&](Ramulator::Request& req){
-                total_req_finished++;
-                // std::cout << "batch id: " << req.source_id << " " <<  req.depart << " " << req.type_id << std::endl;
-                // std::cout << recv_req_callback << std::endl;
-            });
-        }
-        memory_system->send_batch(batch, channel_id);
-
-        addr_start += STEP;
-        batch_id[channel_id]++;
-        // std::cout << "wake up done" << std::endl;
     });
 
     std::cout << "send request" << std::endl;
@@ -120,6 +137,7 @@ int main() {
             if (success) {
                 batch_id[ch]++;
             }
+            // std::cout << "channel: " << i <<  " send batch: " << batch_id[i] << std::endl;
             batch.clear();
         }
 
@@ -138,6 +156,7 @@ int main() {
         // std::cout << "tick" << std::endl;
         memory_system->tick();
         // std::cout << "tick done" << std::endl;
+
         if (total_req_finished >= total_req * CHANNEL_NUM) {
             break;
         }

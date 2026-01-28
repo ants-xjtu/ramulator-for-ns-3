@@ -112,10 +112,17 @@ class HBMSystem final : public IMemorySystem, public Implementation {
       return m_clk;
     }
 
-    void set_wakeup_callback(std::function<void(int)> cb) override {
+    void set_req_enqueue_callback(std::function<void(int)> cb) override {
       for (auto controller : m_controllers) {
         // std::cout << "set controller callback: " << controller->m_channel_id << std::endl;
-        controller->set_wakeup_callback(cb);
+        controller->set_req_enqueue_callback(cb);
+      }
+    }
+
+    void set_req_dequeue_callback(std::function<void(int)> cb) override {
+      for (auto controller : m_controllers) {
+        // std::cout << "set controller callback: " << controller->m_channel_id << std::endl;
+        controller->set_req_dequeue_callback(cb);
       }
     }
 };

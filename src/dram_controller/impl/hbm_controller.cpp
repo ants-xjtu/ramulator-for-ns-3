@@ -1,6 +1,7 @@
 #include "base/request.h"
 #include "dram_controller/controller.h"
 #include "memory_system/memory_system.h"
+#include <cassert>
 #include <cstddef>
 #include <vector>
 
@@ -33,8 +34,6 @@ class HBMController final : public IDRAMController, public Implementation {
     size_t s_num_refresh_send = 0;
 
     size_t s_num_read_forward = 0;
-
-    size_t m_batch_size = 32;
   public:
     void init() override {
       m_scheduler = create_child_ifce<IScheduler>();
@@ -61,7 +60,6 @@ class HBMController final : public IDRAMController, public Implementation {
       m_row_addr_idx = m_dram->m_levels("row");
       m_priority_buffer.max_size = 64;
       m_txn_queue.max_size = 64;
-      m_batch_size = 32;
     //   m_write_buffer.max_size = 2000;
       //TODO: set one atomic operation size
       m_atomic_opsize = m_dram->m_internal_prefetch_size * m_dram->m_channel_width / 8;
@@ -81,14 +79,11 @@ class HBMController final : public IDRAMController, public Implementation {
         };
         auto it = std::find_if(m_txn_queue.begin(), m_txn_queue.end(), compare_addr);
         if (it != m_txn_queue.end()) {
+          // std::cout << "read hit" << std::endl;
           // The request will depart at the next cycle
           req.arrive = m_clk;
           req.depart = m_clk + 1;
           req.forward = true;
-          // cancel this write
-          // it->depart = m_clk + 1; // set next time to finish
-          // pending.emplace_back(*it); // append this write first
-          // m_txn_queue.remove(it); // remove this write request
           pending.emplace_back(req); // then append this read
           // update statistics
           s_num_read_send++;
@@ -96,45 +91,42 @@ class HBMController final : public IDRAMController, public Implementation {
           s_num_read_forward++;
           return true;
         }
-
-        // it = std::find_if(m_active_buffer.begin(), m_active_buffer.end(), compare_addr);
-        // if (it != m_active_buffer.end()) {
-        //   // directly send it to active buffer
-        //   req.arrive = m_clk;
-        //   m_active_buffer.enqueue(req);
-        //   // update statistics
-        //   s_num_read_send++;
-        //   s_num_total_send++;
-        //   return true;
-        // }
       }
 
       // Else, enqueue them to corresponding buffer based on request type id
       bool is_success = false;
       req.arrive = m_clk;
-      if        (req.type_id == Request::Type::Read) {
+      if (req.type_id == Request::Type::Read) {
         is_success = m_txn_queue.enqueue(req);
+        // std::cout << "send req done" << std::endl;
       } else if (req.type_id == Request::Type::Write) {
         is_success = m_txn_queue.enqueue(req);
       } else {
         throw std::runtime_error("Invalid request type!");
       }
+
       if (!is_success) {
         // We could not enqueue the request
         req.arrive = -1;
         return false;
-      } else {
-        // Request sent successfully
-        // TODO: update some statistics
-        s_num_total_send++;
-        if (req.type_id == Request::Type::Read) {
-          s_num_read_send++;
-        } else if (req.type_id == Request::Type::Write) {
-          s_num_write_send++;
-          //m_buffer_used += m_atomic_opsize;
-        }
+      } 
+
+      // Request sent successfully
+      // TODO: update some statistics
+      s_num_total_send++;
+      if (req.type_id == Request::Type::Read) {
+        s_num_read_send++;
+      } else if (req.type_id == Request::Type::Write) {
+        s_num_write_send++;
+        //m_buffer_used += m_atomic_opsize;
       }
 
+      // successfully add one req to txn queue, then make a callback
+      if (m_req_enqueue_callback) {
+        // std::cout << "enqueue callback" << std::endl;
+        m_req_enqueue_callback(m_channel_id);
+      }
+      
       return true;
     };
 
@@ -145,7 +137,9 @@ class HBMController final : public IDRAMController, public Implementation {
       }
 
       for (auto &req : batch) {
-        send(req);
+        // this send can not fail
+        bool ok = send(req);
+        assert(ok); 
       }
 
       // std::cout << "hbm controller: send batch done" << std::endl;
@@ -209,21 +203,26 @@ class HBMController final : public IDRAMController, public Implementation {
             m_write_cnts++;
           }
           buffer->remove(req_it);
+          if (buffer == &m_txn_queue) {
+            // issue from txn queue
+            if (m_req_dequeue_callback) {
+              m_req_dequeue_callback(m_channel_id);
+            }
+          }
         } else {
           if (m_dram->m_command_meta(req_it->command).is_opening) {
             m_active_buffer.enqueue(*req_it);
             buffer->remove(req_it);
             int read_cmd = m_dram->m_request_translations(Request::Type::Read);
             int write_cmd = m_dram->m_request_translations(Request::Type::Write);
-          }
-        }
-      }
 
-      if (m_txn_queue.size() + m_batch_size <= m_txn_queue.max_size) {
-        // if there is enough room, wake the upper level to send next batch
-        if (wakeup_callback) {
-          // std::cout << "wake up controller: " << m_channel_id << std::endl;
-          wakeup_callback(m_channel_id);
+            if (buffer == &m_txn_queue) {
+              // issue from txn queue
+              if (m_req_dequeue_callback) {
+                m_req_dequeue_callback(m_channel_id);
+              }
+            }
+          }
         }
       }
     };

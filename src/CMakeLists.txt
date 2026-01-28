@@ -11,5 +11,6 @@ target_sources(
   ramulator-exe
   PRIVATE 
   bandwidth-tb.cpp
+  # latency-tb.cpp
 )
 

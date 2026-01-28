@@ -76,7 +76,8 @@ class IMemorySystem : public TopLevel<IMemorySystem> {
     
     virtual Clk_t get_clk() = 0;
 
-    virtual void set_wakeup_callback(std::function<void(int)> cb) = 0;
+    virtual void set_req_enqueue_callback(std::function<void(int)> cb) = 0;
+    virtual void set_req_dequeue_callback(std::function<void(int)> cb) = 0;
 };
 
 }        // namespace Ramulator

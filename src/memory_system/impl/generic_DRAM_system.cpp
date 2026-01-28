@@ -91,17 +91,18 @@ class GenericDRAMSystem final : public IMemorySystem, public Implementation {
     float get_tCK() override {
       return m_dram->m_timing_vals("tCK_ps") / 1000.0f;
     }
-  
+
     Clk_t get_clk() override {
       return m_clk;
     }
 
-    void set_wakeup_callback(std::function<void(int)> cb) override {
-      for (auto controller : m_controllers) {
-        controller->set_wakeup_callback(cb);
-      }
+    void set_req_enqueue_callback(std::function<void(int)> cb) override {
+      // do nothing
+    }
+
+    void set_req_dequeue_callback(std::function<void(int)> cb) override {
+      // do nothing
     }
 };
 
-}   // namespace 
-
+}   // namespace
