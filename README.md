@@ -48,7 +48,7 @@ and per-channel queue notifications. BBM uses these extensions through
 | [HBM address mappers](src/addr_mapper/impl/linear_mappers.cpp) | Map addresses to rows, banks, columns, and bank groups independently of channel selection. For example, `RoBaCoBg` places the bank group in the lowest bits of the transaction address. |
 | [`HBMRefresh`](src/dram_controller/impl/refresh/hbm_refresh.cpp) | Issues a high-priority all-bank refresh on each channel at the configured `nREFI` interval. |
 | [`FCFS` scheduler](src/dram_controller/impl/scheduler/fcfs_scheduler.cpp) | Adds first-come, first-served scheduling as an alternative to Ramulator's `FRFCFS` scheduler. |
-| [HBM timing model](src/dram/impl/HBM.cpp) | Uses the configured `nRTW` delay for read-to-write transitions and models both read and write completion latencies. |
+| [HBM timing model](src/dram/impl/HBM.cpp) | Derives the read-to-write command interval by default, accepts an explicit override, and models read and write completion latencies. |
 
 ## Configuration and test drivers
 
@@ -61,6 +61,12 @@ The local [`switch_HBM_config.yaml`](switch_HBM_config.yaml) example uses eight
 channels, the `HBM_2Gb` organization, and the `HBM_2Gbps` timing preset. It
 selects `ReadWritePacket`, `HBMSystem`, `HBMController`, `FRFCFS`, `HBMRefresh`,
 and `RoBaCoBg`.
+
+For `impl: HBM`, set `nRTW` under `MemorySystem.DRAM.timing` to specify the
+minimum read-to-write command interval in clock cycles. With no override or
+with `nRTW: -1`, the model computes `nCL + nBL + 2 - nCWL` after applying all
+other timing overrides. This gives 4 cycles for `HBM_2Gbps`. You can also
+specify `tRTW` in nanoseconds. If both keys are present, `nRTW` takes precedence.
 
 The [standalone target](src/CMakeLists.txt) builds the
 [bandwidth test](src/bandwidth-tb.cpp). A separate [latency test](src/latency-tb.cpp)

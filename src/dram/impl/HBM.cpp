@@ -20,7 +20,7 @@ class HBM : public IDRAM, public Implementation {
 
     inline static const std::map<std::string, std::vector<int>> timing_presets = {
       //   name           rate        nBL      nCL       nRCDRD      nRCDWR     nRP      nRAS     nRC       nWR       nRTPS      nRTPL nCWL  nCCDS   nCCDL  nRRDS  nRRDL  nWTRS  nWTRL nRTW  nFAW  nRFC  nRFCSB  nREFI  nREFISB  nRREFD  tCK_ps
-      {"HBM_2Gbps",  {2000,   2,   7,    7,      7,     7,   17,  19,   8,    2,     4,    7,    2,      4,     2,     4,     3,     4,    3,    15,   -1,   160,   3900,     -1,      8,   1000}},
+      {"HBM_2Gbps",  {2000,   2,   7,    7,      7,     7,   17,  19,   8,    2,     4,    7,    2,      4,     2,     4,     3,     4,   -1,    15,   -1,   160,   3900,     -1,      8,   1000}},
       // TODO: Find more sources on HBM timings...
     };
 
@@ -275,8 +275,16 @@ class HBM : public IDRAM, public Implementation {
           m_timing_vals(i) = *provided_timing;
         } else if (auto provided_timing = param_group("timing").param<float>(timing_name.replace(0, 1, "t")).optional()) {
           // Check if the user specifies in nanoseconds (e.g., tRCD)
+          if (i == m_timings["nRTW"] && *provided_timing == -1.0f) {
+            continue;  // Keep the automatic RTW sentinel out of unsigned rounding.
+          }
           m_timing_vals(i) = JEDEC_rounding(*provided_timing, tCK_ps);
         }
+      }
+
+      // Derive the default RD-to-WR interval after all overrides, assuming tWPRE = 1 tCK.
+      if (m_timing_vals("nRTW") == -1) {
+        m_timing_vals("nRTW") = m_timing_vals("nCL") + m_timing_vals("nBL") + 2 - m_timing_vals("nCWL");
       }
 
       // Check if there is any uninitialized timings
@@ -319,7 +327,7 @@ class HBM : public IDRAM, public Implementation {
           /// nCCDS is the minimal latency for column commands 
           {.level = "channel", .preceding = {"RD", "RDA"}, .following = {"RD", "RDA"}, .latency = V("nCCDS")},
           {.level = "channel", .preceding = {"WR", "WRA"}, .following = {"WR", "WRA"}, .latency = V("nCCDS")},
-          /// RD <-> WR, Minimum Read to Write from the configured nRTW
+          /// RD -> WR, minimum read-to-write command interval
           {.level = "channel", .preceding = {"RD", "RDA"}, .following = {"WR", "WRA"}, .latency = V("nRTW")},
           /// WR <-> RD, Minimum Read after Write
           {.level = "channel", .preceding = {"WR", "WRA"}, .following = {"RD", "RDA"}, .latency = V("nCWL") + V("nBL") + V("nWTRS")},
